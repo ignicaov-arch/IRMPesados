@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --ui-bg: #eef1f5;
+  --ui-surface: rgba(255, 255, 255, 0.92);
+  --ui-surface-solid: #ffffff;
+  --ui-surface-hover: #f2f5f9;
+  --ui-ink: #1d1d1f;
+  --ui-muted: #52555d;
+  --ui-border: rgba(15, 23, 42, 0.11);
+  --ui-accent: #0071e3;
+  --ui-accent-ink: #ffffff;
+  --ui-glass-bg: rgba(247, 249, 252, 0.74);
+  --ui-glass-border: rgba(255, 255, 255, 0.75);
+  --ui-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+  --scrollbar-thumb: #64748b;
+  --scrollbar-track: #e2e8f0;
+  accent-color: var(--ui-accent);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-bg: #0c0d11;
+  --ui-surface: rgba(24, 25, 31, 0.92);
+  --ui-surface-solid: #18191f;
+  --ui-surface-hover: #22242d;
+  --ui-ink: #f5f5f7;
+  --ui-muted: #a1a1aa;
+  --ui-border: rgba(255, 255, 255, 0.12);
+  --ui-accent: #2997ff;
+  --ui-accent-ink: #07121f;
+  --ui-glass-bg: rgba(22, 23, 29, 0.76);
+  --ui-glass-border: rgba(255, 255, 255, 0.14);
+  --ui-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.48);
+  --scrollbar-thumb: #64748b;
+  --scrollbar-track: #141720;
+}
+
+html {
+  background-color: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", system-ui, sans-serif;
+  scrollbar-width: auto;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(1100px 480px at 8% -10%, rgba(0, 113, 227, 0.09), transparent 60%),
+    radial-gradient(900px 420px at 92% 0%, rgba(16, 185, 129, 0.06), transparent 55%),
+    var(--ui-bg);
+  color: var(--ui-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.irm-liquid-header,
+.irm-frosted-bar {
+  background: var(--ui-glass-bg);
+  border-color: var(--ui-glass-border);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  transform: translateZ(0);
+}
+
+.irm-card-surface {
+  background: var(--ui-surface-solid);
+  border: 1px solid var(--ui-border);
+  box-shadow: var(--ui-shadow);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+}
+
+.irm-card-surface:hover {
+  border-color: rgba(0, 113, 227, 0.35);
+}
+
+.irm-kanban-col {
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+}
+
+.irm-kanban-col-active {
+  background: rgba(0, 113, 227, 0.08);
+  border: 1px solid #0071e3;
+}
+
+.ui-scroll-area {
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  html,
+  .ui-scroll-area {
+    scrollbar-width: auto;
+  }
+  html::-webkit-scrollbar,
+  .ui-scroll-area::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-track,
+  .ui-scroll-area::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 9999px;
+  }
+  html::-webkit-scrollbar-thumb,
+  .ui-scroll-area::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--scrollbar-track);
+  }
+}
+
+.ui-input,
+.ui-textarea,
+.ui-select {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--ui-ink);
+  background-color: var(--ui-surface-solid);
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  box-sizing: border-box;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.ui-textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+.ui-input.ui-input-search {
+  padding-left: 2.75rem;
+}
+
+.ui-select {
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 16px 16px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.ui-input:focus-visible,
+.ui-textarea:focus-visible,
+.ui-select:focus-visible,
+.irm-btn:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+.ui-input:user-invalid,
+.ui-select:user-invalid {
+  border-color: #ef4444;
+}
+
+@supports (appearance: base-select) {
+  .ui-select,
+  .ui-select::picker(select) {
+    appearance: base-select;
+  }
+  .ui-select {
+    background-image: none;
+  }
+  .ui-select::picker(select) {
+    background: var(--ui-surface-solid);
+    color: var(--ui-ink);
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    padding: 6px;
+  }
+}
+
+dialog.irm-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 32px;
+  background: var(--ui-surface-solid);
+  color: var(--ui-ink);
+  box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.35);
+  max-width: min(940px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  width: 100%;
+  overflow: hidden;
+}
+
+dialog.irm-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.irm-dialog::backdrop {
+  background: rgba(10, 12, 18, 0.56);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (pointer: coarse) {
+  .ui-input,
+  .ui-select,
+  .irm-btn-lg {
+    min-height: 54px;
+  }
+}

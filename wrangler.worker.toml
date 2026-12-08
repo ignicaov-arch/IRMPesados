@@ -1,0 +1,20 @@
+name = "irmpesados-worker"
+main = "workers/irm-maintenance.worker.ts"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+[triggers]
+crons = ["0 */6 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "irmpesados-db"
+database_id = "7a559d1f-1df1-44c7-9e4a-742cd1c54e47"
+
+[[r2_buckets]]
+binding = "STORAGE"
+bucket_name = "irmpesados-storage"
+
+[[kv_namespaces]]
+binding = "CACHE_KV"
+id = "e6ef2c121fb644c9b052a48197769332"
