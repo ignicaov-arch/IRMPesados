@@ -75,7 +75,7 @@ export function NewDealDialog({ open, onClose, onSubmit }: NewDealDialogProps) {
   return (
     <dialog ref={dialogRef} closedby="any" onClose={onClose} aria-labelledby="new-deal-title" className="irm-dialog">
       <div className="flex flex-col max-h-[calc(100dvh-24px)]">
-        <div className="irm-frosted-bar px-6 py-4 border-b flex items-center justify-between gap-3">
+        <div className="irm-frosted-bar px-6 py-4 border-b shrink-0 flex items-center justify-between gap-3">
           <div>
             <h1 id="new-deal-title" className="text-xl font-semibold text-[var(--ui-ink)]">
               Nova Ficha Pré-Aprovada
@@ -92,7 +92,7 @@ export function NewDealDialog({ open, onClose, onSubmit }: NewDealDialogProps) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="ui-scroll-area p-6 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="ui-scroll-area p-6 flex-1 min-h-0 flex flex-col gap-4">
           {errorMsg && (
             <div role="alert" className="p-3.5 rounded-xl bg-red-600/12 text-red-700 dark:text-red-300 text-sm font-medium">
               {errorMsg}

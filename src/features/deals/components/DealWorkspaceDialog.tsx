@@ -42,6 +42,7 @@ const TABS: ReadonlyArray<{ key: TabKey; label: string }> = [
 
 export function DealWorkspaceDialog(props: DealWorkspaceDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const tablistRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<DealRecord | null>(props.deal);
   const [tab, setTab] = useState<TabKey>('resumo');
   const [saving, setSaving] = useState(false);
@@ -62,6 +63,11 @@ export function DealWorkspaceDialog(props: DealWorkspaceDialogProps) {
     if (!props.deal && dlg.open) dlg.close();
     return attachDialogLightDismissFallback(dlg, props.onClose);
   }, [props.deal, props.onClose]);
+
+  useEffect(() => {
+    const activeTab = tablistRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+    activeTab?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
 
   const patchDraft = (partial: Partial<DealRecord>) => {
     setDraft((prev) => (prev ? { ...prev, ...partial } : prev));
@@ -84,7 +90,7 @@ export function DealWorkspaceDialog(props: DealWorkspaceDialogProps) {
     <dialog ref={dialogRef} closedby="any" onClose={props.onClose} aria-labelledby="ws-title" className="irm-dialog">
       {draft && (
         <div className="flex flex-col max-h-[calc(100dvh-24px)]">
-          <div className="irm-frosted-bar px-5 sm:px-6 py-4 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="irm-frosted-bar px-5 sm:px-6 py-4 border-b shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#0071e3] text-white shrink-0">
                 {draft.ticket_code}
@@ -110,15 +116,15 @@ export function DealWorkspaceDialog(props: DealWorkspaceDialogProps) {
             </div>
           </div>
 
-          <div className="px-5 sm:px-6 py-3 border-b border-[var(--ui-border)] flex gap-2 overflow-x-auto ui-scroll-area" role="tablist">
+          <div ref={tablistRef} className="px-5 sm:px-6 py-3 border-b border-[var(--ui-border)] flex gap-2 ui-tablist-scroll shrink-0" role="tablist" aria-label="Seções da ficha">
             {TABS.map((t) => (
-              <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`irm-btn min-h-[48px] px-4 rounded-2xl text-sm font-semibold whitespace-nowrap cursor-pointer ${tab === t.key ? 'bg-[#0071e3] text-white' : 'bg-[var(--ui-surface-hover)] text-[var(--ui-ink)]'}`}>
+              <button key={t.key} type="button" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`irm-btn shrink-0 snap-start min-h-[48px] px-4 rounded-2xl text-sm font-semibold whitespace-nowrap cursor-pointer ${tab === t.key ? 'bg-[#0071e3] text-white' : 'bg-[var(--ui-surface-hover)] text-[var(--ui-ink)]'}`}>
                 {t.label}
               </button>
             ))}
           </div>
 
-          <div className="ui-scroll-area p-5 sm:p-6 flex-1 flex flex-col gap-4">
+          <div className="ui-scroll-area p-5 sm:p-6 flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-4">
             {errorMsg && <div role="alert" className="p-3.5 rounded-xl bg-red-600/12 text-red-700 dark:text-red-300 text-sm font-medium">{errorMsg}</div>}
 
             {tab === 'resumo' && <DealSummaryTab draft={draft} onChange={patchDraft} />}
@@ -138,7 +144,7 @@ export function DealWorkspaceDialog(props: DealWorkspaceDialogProps) {
             )}
           </div>
 
-          <div className="irm-frosted-bar px-5 sm:px-6 py-4 border-t flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="irm-frosted-bar px-5 sm:px-6 py-4 border-t shrink-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             {!confirmDelete ? (
               <button type="button" onClick={() => setConfirmDelete(true)} className="irm-btn min-h-[50px] px-4 rounded-2xl border border-red-600/30 text-red-600 font-semibold text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
                 <TrashIcon size={18} />

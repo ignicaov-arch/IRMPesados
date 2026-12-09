@@ -18,7 +18,7 @@ export function StageMobileTabs({ activeStage, onSelectStage, deals }: StageMobi
   return (
     <div
       ref={listRef}
-      className="lg:hidden flex gap-1.5 overflow-x-auto pb-1 shrink-0 ui-scroll-area"
+      className="lg:hidden flex gap-1.5 pb-1 shrink-0 ui-tablist-scroll"
       role="tablist"
       aria-label="Etapas do Kanban"
     >
@@ -32,7 +32,7 @@ export function StageMobileTabs({ activeStage, onSelectStage, deals }: StageMobi
             role="tab"
             aria-selected={active}
             onClick={() => onSelectStage(stage.id)}
-            className={`irm-btn min-h-[42px] px-3.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+            className={`irm-btn shrink-0 snap-start min-h-[42px] px-3.5 rounded-xl border text-xs sm:text-sm font-semibold whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               active
                 ? 'bg-[#0071e3] text-white border-[#0071e3]'
                 : 'bg-[var(--ui-surface-solid)] text-[var(--ui-ink)] border-[var(--ui-border)]'
