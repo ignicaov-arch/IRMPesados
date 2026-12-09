@@ -67,6 +67,27 @@ export function ChevronRightIcon({ size = 16, className = 'shrink-0' }: IconProp
   );
 }
 
+export function ChevronLeftIcon({ size = 16, className = 'shrink-0' }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...strokeProps} className={className}>
+      <path d="m15 6-6 6 6 6" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+export function GripDotsIcon({ size = 16, className = 'shrink-0' }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" {...strokeProps} className={className}>
+      <circle cx="9" cy="6" r="1" vectorEffect="non-scaling-stroke" />
+      <circle cx="15" cy="6" r="1" vectorEffect="non-scaling-stroke" />
+      <circle cx="9" cy="12" r="1" vectorEffect="non-scaling-stroke" />
+      <circle cx="15" cy="12" r="1" vectorEffect="non-scaling-stroke" />
+      <circle cx="9" cy="18" r="1" vectorEffect="non-scaling-stroke" />
+      <circle cx="15" cy="18" r="1" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
 export function CloseIcon({ size = 20, className = 'shrink-0' }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" {...strokeProps} className={className}>

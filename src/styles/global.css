@@ -214,6 +214,55 @@ dialog.irm-dialog::backdrop {
   .ui-input,
   .ui-select,
   .irm-btn-lg {
-    min-height: 54px;
+    min-height: 48px;
+  }
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .ui-input.ui-control-bar,
+  .ui-select.ui-control-bar {
+    min-height: 38px;
+    height: 38px;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+}
+
+html.irm-dragging-card,
+html.irm-dragging-card * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.irm-board-pan {
+  cursor: grab;
+}
+
+.irm-board-pan.is-panning {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.irm-drag-handle {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.irm-drag-overlay-card {
+  background: var(--ui-surface-solid);
+  border: 1.5px solid var(--ui-accent);
+  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(0, 113, 227, 0.14);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .irm-btn:active {
+    scale: 0.98;
   }
 }

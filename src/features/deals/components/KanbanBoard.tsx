@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { formatBrlCents } from '../../../domain/deal.rules';
+import { useRef, useState } from 'react';
 import { DealRecord, DealStage, KANBAN_STAGES } from '../../../domain/deal.types';
-import { PlusIcon } from '../../../shared/icons/IrmIcons';
-import { DealKanbanCard } from './DealKanbanCard';
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../../../shared/icons/IrmIcons';
+import { useHorizontalBoardPan } from '../hooks/useHorizontalBoardPan';
+import { useKanbanCardDrag } from '../hooks/useKanbanCardDrag';
+import { KanbanColumn } from './KanbanColumn';
+import { KanbanDragOverlay } from './KanbanDragOverlay';
 import { StageMobileTabs } from './StageMobileTabs';
 
 interface KanbanBoardProps {
@@ -14,32 +16,44 @@ interface KanbanBoardProps {
 
 export function KanbanBoard({ deals, onOpenDeal, onMoveStage, onOpenNewDeal }: KanbanBoardProps) {
   const [mobileStage, setMobileStage] = useState<DealStage>('pre_aprovada');
-  const [draggedDealId, setDraggedDealId] = useState<string | null>(null);
-  const [dragOverStage, setDragOverStage] = useState<DealStage | null>(null);
+  const desktopScrollerRef = useRef<HTMLDivElement | null>(null);
+  const mobileTrackRef = useRef<HTMLDivElement | null>(null);
 
-  const handleDrop = (targetStage: DealStage) => {
-    setDragOverStage(null);
-    if (!draggedDealId) return;
-    const found = deals.find((d) => d.id === draggedDealId);
-    setDraggedDealId(null);
-    if (found && found.stage !== targetStage) {
-      onMoveStage(found, targetStage);
+  const drag = useKanbanCardDrag({ scrollerRef: desktopScrollerRef, onMoveStage });
+  const pan = useHorizontalBoardPan(desktopScrollerRef, Boolean(drag.dragState));
+
+  const handleSelectMobileStage = (stage: DealStage) => {
+    setMobileStage(stage);
+    const track = mobileTrackRef.current;
+    const idx = KANBAN_STAGES.findIndex((s) => s.id === stage);
+    if (track && idx >= 0) {
+      track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
+    }
+  };
+
+  const handleMobileTrackScroll = () => {
+    const track = mobileTrackRef.current;
+    if (!track || track.clientWidth === 0) return;
+    const idx = Math.round(track.scrollLeft / track.clientWidth);
+    const stage = KANBAN_STAGES[idx];
+    if (stage && stage.id !== mobileStage) {
+      setMobileStage(stage.id);
     }
   };
 
   if (deals.length === 0) {
     return (
-      <section className="irm-card-surface p-8 rounded-[32px] text-center flex flex-col items-center gap-4">
+      <section className="irm-card-surface flex-1 min-h-0 p-6 sm:p-8 rounded-[32px] text-center flex flex-col items-center justify-center gap-4">
         <h2 className="text-xl font-semibold text-[var(--ui-ink)]">
           Nenhuma ficha pré-aprovada nesta visão
         </h2>
-        <p className="text-base text-[var(--ui-muted)] max-w-md">
+        <p className="text-sm sm:text-base text-[var(--ui-muted)] max-w-md">
           Cadastre a primeira máquina pesada pré-aprovada para controlar pagamento, documentação, contrato e estruturação.
         </p>
         <button
           type="button"
           onClick={onOpenNewDeal}
-          className="irm-btn min-h-[54px] px-6 rounded-full bg-[#0071e3] text-white font-semibold text-base inline-flex items-center gap-2 cursor-pointer"
+          className="irm-btn min-h-[52px] px-6 rounded-full bg-[#0071e3] text-white font-semibold text-base inline-flex items-center gap-2 cursor-pointer"
         >
           <PlusIcon size={20} />
           <span>Cadastrar Ficha Pré-Aprovada</span>
@@ -49,69 +63,91 @@ export function KanbanBoard({ deals, onOpenDeal, onMoveStage, onOpenNewDeal }: K
   }
 
   return (
-    <section aria-label="Quadro Kanban Operacional" className="flex flex-col gap-4">
-      <StageMobileTabs activeStage={mobileStage} onSelectStage={setMobileStage} deals={deals} />
-
-      <div className="lg:hidden flex flex-col gap-3">
-        {deals
-          .filter((d) => d.stage === mobileStage)
-          .map((deal) => (
-            <DealKanbanCard
-              key={deal.id}
-              deal={deal}
-              onOpen={onOpenDeal}
-              onAdvance={onMoveStage}
-            />
-          ))}
-        {deals.filter((d) => d.stage === mobileStage).length === 0 && (
-          <div className="irm-card-surface p-6 rounded-[28px] text-center text-sm text-[var(--ui-muted)]">
-            Sem fichas nesta etapa no momento.
-          </div>
-        )}
+    <section aria-label="Quadro Kanban Operacional" className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+      <div className="hidden lg:flex items-center justify-between px-1 shrink-0">
+        <p className="text-xs text-[var(--ui-muted)]">
+          Arraste a tela para os lados nas áreas livres ou mova as fichas entre colunas
+        </p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Rolar quadro para esquerda"
+            onClick={() => pan.scrollByStep(-1)}
+            className="irm-btn h-7 w-7 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-solid)] text-[var(--ui-ink)] flex items-center justify-center cursor-pointer"
+          >
+            <ChevronLeftIcon size={15} />
+          </button>
+          <button
+            type="button"
+            aria-label="Rolar quadro para direita"
+            onClick={() => pan.scrollByStep(1)}
+            className="irm-btn h-7 w-7 rounded-lg border border-[var(--ui-border)] bg-[var(--ui-surface-solid)] text-[var(--ui-ink)] flex items-center justify-center cursor-pointer"
+          >
+            <ChevronRightIcon size={15} />
+          </button>
+        </div>
       </div>
 
-      <div className="hidden lg:flex lg:gap-4 lg:items-start lg:overflow-x-auto ui-scroll-area pb-4">
-        {KANBAN_STAGES.map((stage) => {
-          const colDeals = deals.filter((d) => d.stage === stage.id);
-          const colTotal = colDeals.reduce((acc, d) => acc + d.machine_value_cents, 0);
-          const isOver = dragOverStage === stage.id;
-          return (
-            <div
-              key={stage.id}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragOverStage(stage.id);
-              }}
-              onDragLeave={() => setDragOverStage(null)}
-              onDrop={() => handleDrop(stage.id)}
-              className={`min-w-[290px] w-[290px] xl:flex-1 xl:min-w-[275px] shrink-0 p-3.5 rounded-[32px] transition-colors min-h-[440px] flex flex-col gap-3 ${
-                isOver ? 'irm-kanban-col-active' : 'irm-kanban-col'
-              }`}
-            >
-              <div className="p-3 rounded-xl bg-[var(--ui-surface-hover)] flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-[var(--ui-ink)]">{stage.label}</h2>
-                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--ui-surface-solid)] border border-[var(--ui-border)]">
-                    {colDeals.length}
-                  </span>
-                </div>
-                <p className="text-xs font-medium text-[var(--ui-muted)]">{formatBrlCents(colTotal)}</p>
-              </div>
+      <StageMobileTabs activeStage={mobileStage} onSelectStage={handleSelectMobileStage} deals={deals} />
 
-              <div className="flex flex-col gap-3">
-                {colDeals.map((deal) => (
-                  <DealKanbanCard
-                    key={deal.id}
-                    deal={deal}
-                    onOpen={onOpenDeal}
-                    onAdvance={onMoveStage}
-                    onDragStart={setDraggedDealId}
-                  />
-                ))}
-              </div>
-            </div>
+      <div
+        ref={mobileTrackRef}
+        onScroll={handleMobileTrackScroll}
+        className="flex lg:hidden flex-1 min-h-0 overflow-x-auto overflow-y-hidden snap-x snap-mandatory gap-3 ui-scroll-area pb-1"
+      >
+        {KANBAN_STAGES.map((stage) => (
+          <KanbanColumn
+            key={stage.id}
+            variant="mobile"
+            stageId={stage.id}
+            stageLabel={stage.label}
+            deals={deals.filter((d) => d.stage === stage.id)}
+            onOpenDeal={onOpenDeal}
+            onMoveStage={onMoveStage}
+          />
+        ))}
+      </div>
+
+      <div
+        ref={desktopScrollerRef}
+        onPointerDown={pan.onPointerDown}
+        className={`hidden lg:flex flex-1 min-h-0 gap-3 overflow-x-auto overflow-y-hidden ui-scroll-area pb-1 irm-board-pan ${
+          pan.isPanning ? 'is-panning' : ''
+        }`}
+      >
+        {KANBAN_STAGES.map((stage) => {
+          const isOver = drag.dragState?.overStage === stage.id;
+          const showDropSlot = Boolean(isOver && drag.dragState && drag.dragState.deal.stage !== stage.id);
+          return (
+            <KanbanColumn
+              key={stage.id}
+              variant="desktop"
+              stageId={stage.id}
+              stageLabel={stage.label}
+              deals={deals.filter((d) => d.stage === stage.id)}
+              onOpenDeal={onOpenDeal}
+              onMoveStage={onMoveStage}
+              isOver={isOver}
+              showDropSlot={showDropSlot}
+              draggingDealId={drag.dragState?.deal.id ?? null}
+              onCardPointerDown={drag.startCardPointerDown}
+            />
           );
         })}
+      </div>
+
+      {drag.dragState && (
+        <KanbanDragOverlay
+          deal={drag.dragState.deal}
+          x={drag.dragState.x}
+          y={drag.dragState.y}
+          width={drag.dragState.width}
+          overStage={drag.dragState.overStage}
+        />
+      )}
+
+      <div className="sr-only" aria-live="polite">
+        {drag.liveAnnouncement}
       </div>
     </section>
   );

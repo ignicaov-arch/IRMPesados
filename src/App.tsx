@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { summarizeBoardDeals } from './domain/deal.rules';
 import { CreateDealInput, UpdateDealInput } from './domain/deal.schemas';
 import {
   BoardSummary,
@@ -86,12 +87,29 @@ export function App() {
   };
 
   const handleMoveStage = async (deal: DealRecord, stage: DealStage) => {
+    if (deal.stage === stage) return;
+    const prevDeals = deals;
+    const optimisticDeals = deals.map((item) =>
+      item.id === deal.id ? { ...item, stage, version: item.version + 1 } : item
+    );
+    setDeals(optimisticDeals);
+    setSummary(summarizeBoardDeals(optimisticDeals));
+
     try {
-      await moveDealStageApi(deal.id, stage, deal.version);
+      const res = await moveDealStageApi(deal.id, stage, deal.version);
+      const syncedDeals = optimisticDeals.map((item) =>
+        item.id === deal.id
+          ? { ...res.deal, attachments_count: res.deal.attachments_count ?? item.attachments_count }
+          : item
+      );
+      setDeals(syncedDeals);
+      setSummary(summarizeBoardDeals(syncedDeals));
       setStatusMessage(`Ficha ${deal.ticket_code} movida no Kanban.`);
-      await loadBoard();
     } catch (err) {
+      setDeals(prevDeals);
+      setSummary(summarizeBoardDeals(prevDeals));
       setStatusMessage(err instanceof Error ? err.message : 'Erro ao mover ficha.');
+      await loadBoard();
     }
   };
 
@@ -110,7 +128,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-dvh flex flex-col">
+    <div className="h-dvh max-h-dvh overflow-hidden flex flex-col">
       <TopGlassBar
         query={query}
         onQueryChange={setQuery}
@@ -123,10 +141,10 @@ export function App() {
         onOpenNewDeal={() => setNewDealOpen(true)}
       />
 
-      <main className="flex-1 max-w-screen-2xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main className="flex-1 min-h-0 max-w-[1680px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-2 lg:py-2.5 flex flex-col gap-2 lg:gap-2.5 overflow-hidden">
         {statusMessage && (
-          <div role="status" aria-live="polite" className="px-4 py-3 rounded-2xl border border-[var(--ui-border)] bg-[var(--ui-surface-solid)] flex items-center justify-between gap-3">
-            <span className="text-sm font-medium text-[var(--ui-ink)]">{statusMessage}</span>
+          <div role="status" aria-live="polite" className="px-3.5 py-1.5 rounded-xl border border-[var(--ui-border)] bg-[var(--ui-surface-solid)] flex items-center justify-between gap-3 shrink-0">
+            <span className="text-xs sm:text-sm font-medium text-[var(--ui-ink)]">{statusMessage}</span>
             <button type="button" onClick={() => setStatusMessage('')} className="text-xs font-semibold text-[#0071e3] cursor-pointer">
               Dispensar
             </button>

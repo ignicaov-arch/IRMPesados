@@ -9,7 +9,10 @@ interface DealsListViewProps {
 
 export function DealsListView({ deals, onOpenDeal, onMoveStage }: DealsListViewProps) {
   return (
-    <section aria-label="Lista operacional de fichas" className="flex flex-col gap-3">
+    <section
+      aria-label="Lista operacional de fichas"
+      className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden ui-scroll-area pr-1 flex flex-col gap-2.5"
+    >
       {deals.map((deal) => {
         const prog = computeDealPillarProgress(deal);
         return (

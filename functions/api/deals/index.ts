@@ -14,9 +14,10 @@ export const onRequestGet: PagesFunction<IrmEnv> = async ({ request, env }) => {
   const q = url.searchParams.get('q') ?? undefined;
   const stage = url.searchParams.get('stage') ?? undefined;
   const priority = url.searchParams.get('priority') ?? undefined;
+  const forceFresh = url.searchParams.get('fresh') === '1';
   const hasFilters = Boolean(q?.trim() || stage?.trim() || priority?.trim());
 
-  if (!hasFilters) {
+  if (!hasFilters && !forceFresh) {
     const cached = await readBoardSummaryCache(env.CACHE_KV);
     if (cached) {
       return jsonNoStore({ ...cached, source: 'kv-cache' });

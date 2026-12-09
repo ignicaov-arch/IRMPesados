@@ -28,10 +28,12 @@ async function readJsonOrThrow<T>(res: Response): Promise<T> {
 export async function fetchDealsBoard(filters?: {
   q?: string;
   priority?: string;
+  fresh?: boolean;
 }): Promise<{ deals: DealRecord[]; summary: BoardSummary }> {
   const params = new URLSearchParams();
   if (filters?.q?.trim()) params.set('q', filters.q.trim());
   if (filters?.priority?.trim()) params.set('priority', filters.priority.trim());
+  if (filters?.fresh !== false) params.set('fresh', '1');
   const qs = params.toString();
   const res = await fetch(resolveApiUrl(`/api/deals${qs ? `?${qs}` : ''}`), { cache: 'no-store' });
   return readJsonOrThrow(res);
